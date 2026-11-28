@@ -58,7 +58,7 @@ def get_session_workspace(supabase: Client, request: Request) -> dict | None:
         .execute()
     )
 
-    data = res.data
+    data = res.data if res else None
     if not data:
         return None
 

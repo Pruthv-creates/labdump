@@ -40,7 +40,7 @@ def create_bundle(
         .maybe_single()
         .execute()
     )
-    if existing.data:
+    if existing and existing.data:
         return JSONResponse(status_code=409, content=err(f'Link "{target_slug}" is already taken.'))
 
     created = (

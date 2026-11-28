@@ -53,7 +53,7 @@ def check_workspace_slug(
         .maybe_single()
         .execute()
     )
-    return ok({"available": existing.data is None})
+    return ok({"available": existing is None or existing.data is None})
 
 
 @router.post("/create")
@@ -89,7 +89,7 @@ def create_workspace_endpoint(
         .maybe_single()
         .execute()
     )
-    if existing.data:
+    if existing and existing.data:
         return JSONResponse(status_code=409, content=err("SLUG_TAKEN"))
 
     password_hash: str | None = None

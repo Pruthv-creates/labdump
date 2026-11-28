@@ -64,7 +64,7 @@ def reserve_slug(
         .execute()
     )
 
-    if existing.data:
+    if existing and existing.data:
         alt1 = f"{target_slug}-2"
         alt2 = f"{target_slug}-3"
         alt3 = f"{target_slug}-{generate_slug(4)}"
@@ -114,7 +114,7 @@ def create_upload_url(
         .execute()
     )
 
-    if not file_res.data:
+    if not file_res or not file_res.data:
         return JSONResponse(status_code=404, content=err("Reserved file record not found"))
 
     file_token = file_res.data["file_token"]
@@ -167,7 +167,7 @@ def finalize_upload(
             .execute()
         )
 
-        if not own_row.data or not body.storage_key.startswith(f"{body.type}/{own_row.data['file_token']}/"):
+        if not own_row or not own_row.data or not body.storage_key.startswith(f"{body.type}/{own_row.data['file_token']}/"):
             return JSONResponse(status_code=403, content=err("Storage key does not belong to this record."))
 
         folder = f"{body.type}/{own_row.data['file_token']}"
@@ -203,7 +203,7 @@ def finalize_upload(
             .maybe_single()
             .execute()
         )
-        if not bundle_res.data:
+        if not bundle_res or not bundle_res.data:
             return JSONResponse(status_code=404, content=err("Bundle not found"))
 
         bundle = bundle_res.data
@@ -281,7 +281,7 @@ def unlock_file(
         .execute()
     )
 
-    if not file_res.data or not file_res.data.get("password_hash"):
+    if not file_res or not file_res.data or not file_res.data.get("password_hash"):
         return JSONResponse(status_code=401, content=err("WRONG_PASSWORD"))
 
     if not verify_password(body.password.strip(), file_res.data["password_hash"]):
@@ -318,7 +318,7 @@ def delete_file(
         .execute()
     )
 
-    target = target_res.data
+    target = target_res.data if target_res else None
     if not target or target.get("workspace_id") != workspace["id"]:
         return JSONResponse(status_code=404, content=err("NOT_FOUND"))
 
@@ -358,7 +358,7 @@ def update_note(
         .execute()
     )
 
-    file_record = file_res.data
+    file_record = file_res.data if file_res else None
     if not file_record:
         return JSONResponse(status_code=404, content=err("Note not found"))
 
