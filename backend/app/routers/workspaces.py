@@ -156,7 +156,7 @@ def restore_workspace(
         .execute()
     )
 
-    workspace = res.data
+    workspace = res.data if res else None
     if not workspace:
         return JSONResponse(status_code=404, content=err("INVALID_TOKEN"))
 
@@ -198,7 +198,7 @@ def verify_workspace_password(
         .execute()
     )
 
-    workspace = ws_res.data
+    workspace = ws_res.data if ws_res else None
     if not workspace or not workspace.get("password_hash") or not body.password.strip():
         return JSONResponse(status_code=401, content=err("WRONG_PASSWORD"))
 

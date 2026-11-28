@@ -9,6 +9,7 @@ from app.security.passwords import hash_password
 class FakeQuery:
     def __init__(self, result_data=None):
         self._data = result_data
+        self._maybe_single = False
 
     def select(self, *_args, **_kwargs):
         return self
@@ -33,9 +34,12 @@ class FakeQuery:
         return self
 
     def maybe_single(self):
+        self._maybe_single = True
         return self
 
     def execute(self):
+        if self._maybe_single and self._data is None:
+            return None
         return SimpleNamespace(data=self._data)
 
 
@@ -87,6 +91,17 @@ def test_health_endpoint():
     res = client.get("/health")
     assert res.status_code == 200
     assert res.json() == {"data": {"status": "ok", "service": "labdump-api"}, "error": None}
+
+
+def test_reserve_slug_succeeds_when_maybe_single_returns_none():
+    override_supabase(FakeSupabase(table_responses={"files": None}))
+    try:
+        client = TestClient(app)
+        res = client.post("/api/slug", json={"type": "note", "slug": "my-lab-note"})
+        assert res.status_code == 200
+        assert res.json() == {"data": {"slug": "my-lab-note", "type": "note"}, "error": None}
+    finally:
+        clear_overrides()
 
 
 def test_reserve_slug_rejects_invalid_type():
