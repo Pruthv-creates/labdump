@@ -8,12 +8,14 @@ const nextConfig: NextConfig = {
       return [];
     }
 
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${fastApiUrl}/api/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: [
+        {
+          source: "/api/:path*",
+          destination: `${fastApiUrl}/api/:path*`,
+        },
+      ],
+    };
   },
 };
 
